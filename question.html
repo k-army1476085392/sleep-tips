@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>질문 {{number}} - 나에게 맞는 잠 습관 팁</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- {{ }} 로 감싼 자리는 app.py 가 알맞은 글로 바꿔 넣는다 -->
+  <main class="card">
+    <div class="moon" style="box-shadow: inset -{{moon}}px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 {{number}} / {{total}}</p>
+    <h1 class="question">{{question}}</h1>
+    <div class="answers">
+      <a class="button" href="{{yes_link}}">예</a>
+      <a class="button" href="{{no_link}}">아니오</a>
+    </div>
+    <a class="back" href="{{back_link}}">{{back_text}}</a>
+  </main>
+</body>
+</html>

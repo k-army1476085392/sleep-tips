@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<!-- make_html.py 가 만든 파일입니다. 직접 고치지 말고, app.py 등을 고친 뒤 make_html.py 를 다시 실행하세요. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나에게 맞는 잠 습관 팁</title>
+<style>
+/* 화면 전체: 밤하늘 색 배경, 내용은 한가운데 */
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#141a3a, #2b2f6b);
+  color: #f4f1ff;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all; /* 한글 낱말이 중간에 끊기지 않게 */
+}
+
+/* 가운데 내용 상자: 휴대폰에서도 넘치지 않는 너비 */
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 24px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* 초승달: 동그라미 안쪽에 노란 그림자를 넣어 만든다.
+   질문 화면에서는 app.py 가 그림자 너비를 바꿔서 달이 차오르게 한다. */
+.moon {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 28px;
+  border-radius: 50%;
+  box-shadow: inset -22px 6px 0 0 #ffd76a;
+}
+
+/* 결과 화면에서는 보름달 */
+.full {
+  background: #ffd76a;
+  box-shadow: 0 0 40px rgba(255, 215, 106, 0.35);
+}
+
+/* 제목 */
+h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  line-height: 1.3;
+}
+
+/* 설명 글 */
+p {
+  margin: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #c9cdf0;
+}
+
+/* 버튼: 달과 같은 노란색 */
+.button {
+  display: inline-block;
+  padding: 14px 36px;
+  border-radius: 999px;
+  background: #ffd76a;
+  color: #141a3a;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #ffe38f;
+}
+
+/* 질문 화면: 질문 번호 (예: 질문 1 / 3) */
+.step {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #a9aede;
+}
+
+/* 질문 화면: 질문 글은 제목보다 조금 작게 */
+.question {
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+/* 질문 화면: "예", "아니오" 버튼을 같은 크기로 나란히 */
+.answers {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.answers .button {
+  flex: 1;
+  padding: 14px 0;
+}
+
+/* 결과 화면: 팁 묶음 상자 (글은 왼쪽 정렬) */
+.tips {
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  text-align: left;
+}
+
+/* 결과 화면: 팁 묶음의 이름 */
+.tips h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #ffd76a;
+}
+
+.tips ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.tips li {
+  margin-bottom: 10px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.tips li:last-child {
+  margin-bottom: 0;
+}
+
+/* 결과 화면: 팁 아래의 작은 출처 글 */
+.source {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #a9aede;
+}
+
+.source a {
+  color: inherit;
+}
+
+/* 결과 화면: "처음부터 다시 하기" 버튼 */
+.again {
+  margin-top: 12px;
+}
+
+/* 질문 화면과 결과 화면: 앞 질문으로 돌아가는 작은 링크 */
+.back {
+  display: block;
+  width: fit-content;      /* 글자 너비만큼만 눌리게 */
+  margin: 20px auto 0;     /* 위로 20px 띄우고 가운데에 둔다 */
+  font-size: 15px;
+  color: #a9aede;
+}
+
+/* 키보드로 버튼이나 링크를 골랐을 때 보이는 테두리 */
+.button:focus-visible,
+.back:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* 맨 아래 참고용 안내 */
+.notice {
+  margin: 28px 0 0;
+  font-size: 14px;
+  color: #a9aede;
+}
+
+/* 한 파일에 담은 화면 중에서 고른 화면 하나만 보여 준다 */
+.screen { display: none; }
+.screen:target { display: block; }
+
+/* 첫 화면은 다른 화면을 고르지 않았을 때만 보인다 */
+.screen:target ~ #home { display: none; }
+</style>
+</head>
+<body>
+<div class="card screen" id="q-">
+    <div class="moon" style="box-shadow: inset -22px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 1 / 6</p>
+    <h1 class="question">잠들기 직전까지 휴대폰이나 TV를 보나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-y">예</a>
+      <a class="button" href="#q-n">아니오</a>
+    </div>
+    <a class="back" href="#home">첫 화면으로</a>
+  </div>
+<div class="card screen" id="q-y">
+    <div class="moon" style="box-shadow: inset -31px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 2 / 6</p>
+    <h1 class="question">점심을 먹은 뒤에도 커피 같은 카페인 음료를 마시나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yy">예</a>
+      <a class="button" href="#q-yn">아니오</a>
+    </div>
+    <a class="back" href="#q-">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-n">
+    <div class="moon" style="box-shadow: inset -31px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 2 / 6</p>
+    <h1 class="question">점심을 먹은 뒤에도 커피 같은 카페인 음료를 마시나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-ny">예</a>
+      <a class="button" href="#q-nn">아니오</a>
+    </div>
+    <a class="back" href="#q-">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yy">
+    <div class="moon" style="box-shadow: inset -41px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 3 / 6</p>
+    <h1 class="question">자고 일어나는 시간이 날마다 다른가요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yyy">예</a>
+      <a class="button" href="#q-yyn">아니오</a>
+    </div>
+    <a class="back" href="#q-y">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yn">
+    <div class="moon" style="box-shadow: inset -41px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 3 / 6</p>
+    <h1 class="question">자고 일어나는 시간이 날마다 다른가요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yny">예</a>
+      <a class="button" href="#q-ynn">아니오</a>
+    </div>
+    <a class="back" href="#q-y">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ny">
+    <div class="moon" style="box-shadow: inset -41px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 3 / 6</p>
+    <h1 class="question">자고 일어나는 시간이 날마다 다른가요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nyy">예</a>
+      <a class="button" href="#q-nyn">아니오</a>
+    </div>
+    <a class="back" href="#q-n">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nn">
+    <div class="moon" style="box-shadow: inset -41px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 3 / 6</p>
+    <h1 class="question">자고 일어나는 시간이 날마다 다른가요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nny">예</a>
+      <a class="button" href="#q-nnn">아니오</a>
+    </div>
+    <a class="back" href="#q-n">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyy">
+    <div class="moon" style="box-shadow: inset -50px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 4 / 6</p>
+    <h1 class="question">잠자기 전에 술을 마시거나 야식을 많이 먹나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yyyy">예</a>
+      <a class="button" href="#q-yyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyn">
+    <div class="moon" style="box-shadow: inset -50px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 4 / 6</p>
+    <h1 class="question">잠자기 전에 술을 마시거나 야식을 많이 먹나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yyny">예</a>
+      <a class="button" href="#q-yynn">아니오</a>
+    </div>
+    <a class="back" href="#q-yy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yny">
+    <div class="moon" style="box-shadow: inset -50px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 4 / 6</p>
+    <h1 class="question">잠자기 전에 술을 마시거나 야식을 많이 먹나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-ynyy">예</a>
+      <a class="button" href="#q-ynyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynn">
+    <div class="moon" style="box-shadow: inset -50px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 4 / 6</p>
+    <h1 class="question">잠자기 전에 술을 마시거나 야식을 많이 먹나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-ynny">예</a>
+      <a class="button" href="#q-ynnn">아니오</a>
+    </div>
+    <a class="back" href="#q-yn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyy">
+    <div class="moon" style="box-shadow: inset -50px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 4 / 6</p>
+    <h1 class="question">잠자기 전에 술을 마시거나 야식을 많이 먹나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nyyy">예</a>
+      <a class="button" href="#q-nyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-ny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyn">
+    <div class="moon" style="box-shadow: inset -50px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 4 / 6</p>
+    <h1 class="question">잠자기 전에 술을 마시거나 야식을 많이 먹나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nyny">예</a>
+      <a class="button" href="#q-nynn">아니오</a>
+    </div>
+    <a class="back" href="#q-ny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nny">
+    <div class="moon" style="box-shadow: inset -50px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 4 / 6</p>
+    <h1 class="question">잠자기 전에 술을 마시거나 야식을 많이 먹나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nnyy">예</a>
+      <a class="button" href="#q-nnyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnn">
+    <div class="moon" style="box-shadow: inset -50px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 4 / 6</p>
+    <h1 class="question">잠자기 전에 술을 마시거나 야식을 많이 먹나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nnny">예</a>
+      <a class="button" href="#q-nnnn">아니오</a>
+    </div>
+    <a class="back" href="#q-nn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyyy">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yyyyy">예</a>
+      <a class="button" href="#q-yyyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyyn">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yyyny">예</a>
+      <a class="button" href="#q-yyynn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyny">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yynyy">예</a>
+      <a class="button" href="#q-yynyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yynn">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-yynny">예</a>
+      <a class="button" href="#q-yynnn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynyy">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-ynyyy">예</a>
+      <a class="button" href="#q-ynyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynyn">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-ynyny">예</a>
+      <a class="button" href="#q-ynynn">아니오</a>
+    </div>
+    <a class="back" href="#q-yny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynny">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-ynnyy">예</a>
+      <a class="button" href="#q-ynnyn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynnn">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-ynnny">예</a>
+      <a class="button" href="#q-ynnnn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyyy">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nyyyy">예</a>
+      <a class="button" href="#q-nyyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyyn">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nyyny">예</a>
+      <a class="button" href="#q-nyynn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyny">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nynyy">예</a>
+      <a class="button" href="#q-nynyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nynn">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nynny">예</a>
+      <a class="button" href="#q-nynnn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnyy">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nnyyy">예</a>
+      <a class="button" href="#q-nnyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnyn">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nnyny">예</a>
+      <a class="button" href="#q-nnynn">아니오</a>
+    </div>
+    <a class="back" href="#q-nny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnny">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nnnyy">예</a>
+      <a class="button" href="#q-nnnyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnnn">
+    <div class="moon" style="box-shadow: inset -60px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 5 / 6</p>
+    <h1 class="question">잠이 오지 않아도 침대에 계속 누워 있나요?</h1>
+    <div class="answers">
+      <a class="button" href="#q-nnnny">예</a>
+      <a class="button" href="#q-nnnnn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyyyy">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-yyyyyy">예</a>
+      <a class="button" href="#r-yyyyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyyyn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-yyyyny">예</a>
+      <a class="button" href="#r-yyyynn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyyny">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-yyynyy">예</a>
+      <a class="button" href="#r-yyynyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yyynn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-yyynny">예</a>
+      <a class="button" href="#r-yyynnn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yynyy">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-yynyyy">예</a>
+      <a class="button" href="#r-yynyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yynyn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-yynyny">예</a>
+      <a class="button" href="#r-yynynn">아니오</a>
+    </div>
+    <a class="back" href="#q-yyny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yynny">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-yynnyy">예</a>
+      <a class="button" href="#r-yynnyn">아니오</a>
+    </div>
+    <a class="back" href="#q-yynn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-yynnn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-yynnny">예</a>
+      <a class="button" href="#r-yynnnn">아니오</a>
+    </div>
+    <a class="back" href="#q-yynn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynyyy">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-ynyyyy">예</a>
+      <a class="button" href="#r-ynyyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynyyn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-ynyyny">예</a>
+      <a class="button" href="#r-ynyynn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynyny">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-ynynyy">예</a>
+      <a class="button" href="#r-ynynyn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynynn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-ynynny">예</a>
+      <a class="button" href="#r-ynynnn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynnyy">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-ynnyyy">예</a>
+      <a class="button" href="#r-ynnyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynnyn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-ynnyny">예</a>
+      <a class="button" href="#r-ynnynn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynnny">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-ynnnyy">예</a>
+      <a class="button" href="#r-ynnnyn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynnn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-ynnnn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-ynnnny">예</a>
+      <a class="button" href="#r-ynnnnn">아니오</a>
+    </div>
+    <a class="back" href="#q-ynnn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyyyy">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nyyyyy">예</a>
+      <a class="button" href="#r-nyyyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyyyn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nyyyny">예</a>
+      <a class="button" href="#r-nyyynn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyyny">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nyynyy">예</a>
+      <a class="button" href="#r-nyynyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nyynn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nyynny">예</a>
+      <a class="button" href="#r-nyynnn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nynyy">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nynyyy">예</a>
+      <a class="button" href="#r-nynyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nynyn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nynyny">예</a>
+      <a class="button" href="#r-nynynn">아니오</a>
+    </div>
+    <a class="back" href="#q-nyny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nynny">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nynnyy">예</a>
+      <a class="button" href="#r-nynnyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nynn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nynnn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nynnny">예</a>
+      <a class="button" href="#r-nynnnn">아니오</a>
+    </div>
+    <a class="back" href="#q-nynn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnyyy">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nnyyyy">예</a>
+      <a class="button" href="#r-nnyyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnyyn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nnyyny">예</a>
+      <a class="button" href="#r-nnyynn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnyy">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnyny">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nnynyy">예</a>
+      <a class="button" href="#r-nnynyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnynn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nnynny">예</a>
+      <a class="button" href="#r-nnynnn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnyn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnnyy">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nnnyyy">예</a>
+      <a class="button" href="#r-nnnyyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnnyn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nnnyny">예</a>
+      <a class="button" href="#r-nnnynn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnny">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnnny">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nnnnyy">예</a>
+      <a class="button" href="#r-nnnnyn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnnn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="q-nnnnn">
+    <div class="moon" style="box-shadow: inset -70px 4px 0 0 #ffd76a"></div>
+    <p class="step">질문 6 / 6</p>
+    <h1 class="question">알람이 울려도 못 듣거나 다시 잠들 때가 많나요?</h1>
+    <div class="answers">
+      <a class="button" href="#r-nnnnny">예</a>
+      <a class="button" href="#r-nnnnnn">아니오</a>
+    </div>
+    <a class="back" href="#q-nnnn">이전 질문으로</a>
+  </div>
+<div class="card screen" id="r-yyyyyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 12개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yyyyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yyyyyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 10개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yyyyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yyyyny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 10개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yyyyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yyyynn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yyyyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yyynyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 10개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yyyny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yyynyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yyyny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yyynny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yyynn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yyynnn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yyynn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yynyyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 10개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yynyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yynyyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yynyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yynyny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yynyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yynynn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yynyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yynnyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yynny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yynnyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yynny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yynnny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yynnn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-yynnnn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-yynnn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynyyyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 10개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynyyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynyyyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynyyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynyyny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynyyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynyynn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynyyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynynyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynyny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynynyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynyny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynynny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynynn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynynnn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynynn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynnyyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynnyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynnyyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynnyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynnyny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynnyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynnynn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynnyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynnnyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynnny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynnnyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynnny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynnnny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynnnn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-ynnnnn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 2개를 골랐어요.</p>
+    <section class="tips"><h2>잠들기 전 휴대폰·TV</h2><ul><li>잠자기 30분 전에는 휴대폰·TV·컴퓨터를 꺼요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>침대에서는 휴대폰이나 TV를 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-ynnnn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nyyyyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 10개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nyyyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nyyyyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nyyyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nyyyny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nyyyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nyyynn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nyyyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nyynyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nyyny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nyynyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nyyny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nyynny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nyynn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nyynnn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nyynn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nynyyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nynyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nynyyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nynyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nynyny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nynyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nynynn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nynyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nynnyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nynny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nynnyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nynny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nynnny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nynnn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nynnnn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 2개를 골랐어요.</p>
+    <section class="tips"><h2>오후의 카페인</h2><ul><li>점심을 먹은 뒤에는 카페인 음료를 피해요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>에너지 음료, 커피 우유, 초콜릿, 콜라, 녹차에도 카페인이 있으니 확인해요.<span class="source">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=288301&amp;topic=L" target="_blank" rel="noopener">식품의약품안전처</a>, <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nynnn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnyyyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 8개를 골랐어요.</p>
+    <section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnyyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnyyyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnyyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnyyny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnyyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnyynn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnyyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnynyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnyny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnynyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnyny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnynny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnynn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnynnn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 2개를 골랐어요.</p>
+    <section class="tips"><h2>자고 일어나는 시간</h2><ul><li>주말에도 평일과 같은 시간에 일어나요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>낮잠은 되도록 피하고, 자더라도 30분을 넘기지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnynn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnnyyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 6개를 골랐어요.</p>
+    <section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnnyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnnyyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnnyy">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnnyny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnnyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnnynn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 2개를 골랐어요.</p>
+    <section class="tips"><h2>잠자기 전 술과 야식</h2><ul><li>잠자기 전에는 술을 마시지 않아요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자기 전에는 많이 먹지 않고, 배가 고프면 가볍게 먹어요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnnyn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnnnyy">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 4개를 골랐어요.</p>
+    <section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section><section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnnny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnnnyn">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 2개를 골랐어요.</p>
+    <section class="tips"><h2>잠이 오지 않을 때</h2><ul><li>20분쯤 지나도 잠이 오지 않으면 침대에서 나와 조용한 일을 하다가, 졸릴 때 다시 누워요.<span class="source">출처: <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>), <a href="https://www.sleepmed.or.kr/content/info/hygiene.html" target="_blank" rel="noopener">대한수면학회</a></span></li><li>잠자리에서 시계를 자꾸 보지 않아요.<span class="source">출처: <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148932604" target="_blank" rel="noopener">국가트라우마센터</a></span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnnny">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnnnny">
+    <div class="moon full"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>&quot;예&quot;라고 답한 습관에 맞춰 팁 2개를 골랐어요.</p>
+    <section class="tips"><h2>알람에 못 일어날 때</h2><ul><li>하루에 7시간 이상 잘 수 있게 일찍 잠자리에 들어요.<span class="source">출처: <a href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">미국 질병통제예방센터</a> (<a href="#source-cdc" target="_blank">한국어로 보기</a>), <a href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">미국수면의학회</a> (<a href="#source-aasm" target="_blank">한국어로 보기</a>)</span></li><li>알람은 침대에서 먼 곳에 두고, 일어나서 꺼요.<span class="source">출처: <a href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">미국 클리블랜드 클리닉</a> (<a href="#source-cleveland" target="_blank">한국어로 보기</a>)</span></li></ul></section>
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnnnn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="r-nnnnnn">
+    <div class="moon full"></div>
+    <h1>지금 잠 습관이 좋아요</h1>
+    <p>계속 지켜 주세요.</p>
+    
+    <a class="button again" href="#home">처음부터 다시 하기</a>
+    <a class="back" href="#q-nnnnn">이전 질문으로</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요. 잠들기 어렵거나 자주 깨서 생활이 힘든 일이 일주일에 3번 이상, 3개월 이상 계속되면 전문가와 상담하세요. 습관을 바꿔도 아침에 일어나기 힘든 날이 계속될 때도 전문가와 상담하세요.</p>
+  </div>
+<div class="card screen" id="source-cdc">
+    <p class="step">영어 자료를 한국어로 보기</p>
+    <h1 class="question">미국 질병통제예방센터(CDC)</h1>
+    <p>자료 이름: 수면에 관하여 (About Sleep)</p>
+    <section class="tips">
+      <h2>이 자료에서 참고한 내용</h2>
+      <ul>
+        <li>잠자기 최소 30분 전에는 전자기기를 끄라고 안내해요.
+          <span class="source">원문 위치: "What to do(할 일)" 부분, 목록의 3번째 줄 · 찾을 낱말: electronic devices</span></li>
+        <li>오후와 저녁에는 카페인을 피하라고 안내해요.
+          <span class="source">원문 위치: "What to do(할 일)" 부분, 목록의 5번째 줄 · 찾을 낱말: caffeine</span></li>
+        <li>잠자기 전에는 과식과 술을 피하라고 안내해요.
+          <span class="source">원문 위치: "What to do(할 일)" 부분, 목록의 4번째 줄 · 찾을 낱말: alcohol</span></li>
+        <li>어른(18~60세)은 하루에 7시간 이상 자라고 안내해요.
+          <span class="source">원문 위치: "Getting enough sleep(충분히 자기)" 부분, 표의 7번째 줄 · 찾을 낱말: 7 or more hours</span></li>
+      </ul>
+    </section>
+
+    <a class="button again" href="https://www.cdc.gov/sleep/about/index.html" target="_blank" rel="noopener">원문 보기 (영어)</a>
+
+    <p class="notice">원문에서 Ctrl + F를 누르고 "찾을 낱말"을 넣으면 그 줄을 바로 찾을 수 있어요. 원문 전체를 한국어로 보려면 원문에서 마우스 오른쪽 버튼을 눌러 "한국어로 번역"을 고르세요.</p>
+    <p class="notice">원문 위치는 2026년 12월 28일에 확인했고, 원문이 바뀌면 달라질 수 있어요. 참고한 내용은 해당 기관의 공식 번역이 아니에요.</p>
+  </div>
+<div class="card screen" id="source-aasm">
+    <p class="step">영어 자료를 한국어로 보기</p>
+    <h1 class="question">미국수면의학회(AASM)</h1>
+    <p>자료 이름: 건강한 수면 습관 (Healthy Sleep Habits)</p>
+    <section class="tips">
+      <h2>이 자료에서 참고한 내용</h2>
+      <ul>
+        <li>잠자기 최소 30분 전에는 전자기기를 끄라고 안내해요.
+          <span class="source">원문 위치: "Quick sleep tips(빠른 수면 팁)" 부분, 목록의 9번째 줄 · 찾을 낱말: electronic devices</span></li>
+        <li>오후와 저녁에는 카페인을 피하라고 안내해요.
+          <span class="source">원문 위치: "Quick sleep tips(빠른 수면 팁)" 부분, 목록의 12번째 줄 · 찾을 낱말: caffeine</span></li>
+        <li>주말과 휴가 때도 매일 같은 시간에 일어나라고 안내해요.
+          <span class="source">원문 위치: "Quick sleep tips(빠른 수면 팁)" 부분, 목록의 첫 번째 줄 · 찾을 낱말: weekends</span></li>
+        <li>잠자기 전에는 많이 먹지 말고, 배가 고프면 가볍게 먹으라고 안내해요.
+          <span class="source">원문 위치: "Quick sleep tips(빠른 수면 팁)" 부분, 목록의 10번째 줄 · 찾을 낱말: large meal</span></li>
+        <li>20분쯤 지나도 잠이 오지 않으면 잠자리에서 나오라고 안내해요.
+          <span class="source">원문 위치: "Quick sleep tips(빠른 수면 팁)" 부분, 목록의 4번째 줄 · 찾을 낱말: 20 minutes</span></li>
+        <li>적어도 7~8시간은 잘 수 있게 일찍 잠자리에 들라고 안내해요.
+          <span class="source">원문 위치: "Quick sleep tips(빠른 수면 팁)" 부분, 목록의 2번째 줄 · 찾을 낱말: 7-8 hours</span></li>
+      </ul>
+    </section>
+
+    <a class="button again" href="https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" target="_blank" rel="noopener">원문 보기 (영어)</a>
+
+    <p class="notice">원문에서 Ctrl + F를 누르고 "찾을 낱말"을 넣으면 그 줄을 바로 찾을 수 있어요. 원문 전체를 한국어로 보려면 원문에서 마우스 오른쪽 버튼을 눌러 "한국어로 번역"을 고르세요.</p>
+    <p class="notice">원문 위치는 2026년 12월 28일에 확인했고, 원문이 바뀌면 달라질 수 있어요. 참고한 내용은 해당 기관의 공식 번역이 아니에요.</p>
+  </div>
+<div class="card screen" id="source-cleveland">
+    <p class="step">영어 자료를 한국어로 보기</p>
+    <h1 class="question">미국 클리블랜드 클리닉</h1>
+    <p>자료 이름: 아침형 인간이 되는 방법 (How To Become a Morning Person)</p>
+    <section class="tips">
+      <h2>이 자료에서 참고한 내용</h2>
+      <ul>
+        <li>알람 시계를 방 건너편에 두고, 일어나서 끄라고 안내해요.
+          <span class="source">원문 위치: "4. Move your alarm clock(알람 시계 옮기기)" 부분, 첫 번째 문단 · 찾을 낱말: across the room</span></li>
+        <li>습관을 바꿔도 일어나기 힘들면 수면 전문가를 만나 보라고 안내해요.
+          <span class="source">원문 위치: "Can you adjust your circadian rhythm?(몸의 하루 리듬을 바꿀 수 있을까요?)" 부분, 끝부분 · 찾을 낱말: sleep specialist</span></li>
+      </ul>
+    </section>
+
+    <a class="button again" href="https://health.clevelandclinic.org/how-to-become-a-morning-person" target="_blank" rel="noopener">원문 보기 (영어)</a>
+
+    <p class="notice">원문에서 Ctrl + F를 누르고 "찾을 낱말"을 넣으면 그 줄을 바로 찾을 수 있어요. 원문 전체를 한국어로 보려면 원문에서 마우스 오른쪽 버튼을 눌러 "한국어로 번역"을 고르세요.</p>
+    <p class="notice">원문 위치는 2026년 12월 28일에 확인했고, 원문이 바뀌면 달라질 수 있어요. 참고한 내용은 해당 기관의 공식 번역이 아니에요.</p>
+  </div>
+<div class="card" id="home">
+    <div class="moon"></div>
+    <h1>나에게 맞는 잠 습관 팁</h1>
+    <p>쉬운 질문 6개에 답하면, 나에게 맞는 잠 습관 팁을 알려 드려요.</p>
+    <a class="button" href="#q-">시작하기</a>
+    <p class="notice">이 팁은 참고용이며 진단이 아니에요.</p>
+  </div>
+</body>
+</html>
